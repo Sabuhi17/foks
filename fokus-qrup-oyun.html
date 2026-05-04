@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fokus Qrup Simulyasiyası | Tədqiqat Metodları</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f1a;
+  --surface: #161928;
+  --surface2: #1e2235;
+  --border: #2a2f45;
+  --accent: #4f8ef7;
+  --accent2: #f7c84f;
+  --accent3: #4ff7a8;
+  --danger: #f74f6a;
+  --text: #e8eaf2;
+  --text-muted: #8890b0;
+  --card: #1a1f33;
+  --glow: rgba(79,142,247,0.15);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(ellipse at 30% 20%, rgba(79,142,247,0.06) 0%, transparent 50%),
+              radial-gradient(ellipse at 70% 80%, rgba(79,247,168,0.04) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.screen { display: none; position: relative; z-index: 1; }
+.screen.active { display: flex; }
+
+/* ── LOGIN ── */
+#screen-login {
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.login-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 3rem;
+  width: 100%;
+  max-width: 460px;
+  text-align: center;
+  box-shadow: 0 0 60px rgba(79,142,247,0.08);
+}
+
+.login-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  padding: 0.35rem 1rem;
+  border-radius: 50px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+
+h1 { font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 800; line-height: 1.1; margin-bottom: 0.5rem; }
+h1 span { color: var(--accent); }
+
+.subtitle { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 2.5rem; }
+
+.input-group { margin-bottom: 1.25rem; text-align: left; }
+.input-group label { display: block; font-size: 0.8rem; font-weight: 500; color: var(--text-muted); margin-bottom: 0.5rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.input-group input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.85rem 1.1rem;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input-group input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(79,142,247,0.15);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.9rem 2rem;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #3d7aef);
+  color: white;
+  width: 100%;
+  box-shadow: 0 4px 20px rgba(79,142,247,0.3);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(79,142,247,0.4); }
+.btn-secondary {
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { background: var(--border); }
+.btn-success {
+  background: linear-gradient(135deg, var(--accent3), #2de88a);
+  color: #0d0f1a;
+  box-shadow: 0 4px 20px rgba(79,247,168,0.25);
+}
+.btn-success:hover { transform: translateY(-2px); }
+.btn-warning {
+  background: linear-gradient(135deg, var(--accent2), #f0b832);
+  color: #0d0f1a;
+}
+.btn-danger {
+  background: linear-gradient(135deg, var(--danger), #e03558);
+  color: white;
+}
+.btn-sm { padding: 0.55rem 1.1rem; font-size: 0.85rem; border-radius: 8px; }
+
+/* ── GAME HEADER ── */
+.game-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: rgba(13,15,26,0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.game-header .logo { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 800; }
+.game-header .logo span { color: var(--accent); }
+.player-badge {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.stage-indicator {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+.stage-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: background 0.3s;
+}
+.stage-dot.done { background: var(--accent3); }
+.stage-dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+/* ── WHEEL SCREEN ── */
+#screen-wheel {
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5rem 2rem 2rem;
+  gap: 2rem;
+}
+
+.wheel-title { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; text-align: center; }
+.wheel-title span { color: var(--accent2); }
+
+.wheel-container {
+  position: relative;
+  width: 340px;
+  height: 340px;
+}
+
+#wheelCanvas {
+  border-radius: 50%;
+  box-shadow: 0 0 60px rgba(79,142,247,0.2);
+}
+
+.wheel-pointer {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  transform: translate(-14px, -50%);
+  width: 0;
+  height: 0;
+  border-top: 16px solid transparent;
+  border-bottom: 16px solid transparent;
+  border-right: 30px solid var(--accent2);
+  filter: drop-shadow(0 0 8px var(--accent2));
+}
+
+.wheel-center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px; height: 44px;
+  background: var(--bg);
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 20px rgba(79,142,247,0.5);
+}
+
+.wheel-result {
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 16px;
+  padding: 1.2rem 2rem;
+  text-align: center;
+  min-width: 300px;
+  display: none;
+  box-shadow: 0 0 30px rgba(79,142,247,0.15);
+}
+.wheel-result.show { display: block; animation: fadeUp 0.5s ease; }
+.wheel-result .topic-label { font-size: 0.75rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.4rem; }
+.wheel-result .topic-name { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; }
+
+/* ── RESPONDENT SCREEN ── */
+#screen-respondents {
+  min-height: 100vh;
+  flex-direction: column;
+  padding: 5.5rem 2rem 2rem;
+  gap: 1.5rem;
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.section-title { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; }
+.section-title small { display: block; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; color: var(--text-muted); font-weight: 400; margin-top: 0.2rem; }
+
+.selection-info {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.75rem 1.2rem;
+  font-size: 0.9rem;
+}
+.selection-info strong { color: var(--accent); }
+
+.respondents-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 1rem;
+}
+
+.respondent-card {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 1rem 0.75rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.respondent-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.respondent-card.selected {
+  border-color: var(--accent3);
+  background: rgba(79,247,168,0.08);
+  box-shadow: 0 0 20px rgba(79,247,168,0.15);
+}
+.respondent-card.selected::after {
+  content: '✓';
+  position: absolute;
+  top: 6px; right: 8px;
+  width: 20px; height: 20px;
+  background: var(--accent3);
+  color: #0d0f1a;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar {
+  font-size: 2.5rem;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+  animation: float 3s ease-in-out infinite;
+}
+.respondent-card:nth-child(2n) .avatar { animation-delay: -1s; }
+.respondent-card:nth-child(3n) .avatar { animation-delay: -2s; }
+
+.respondent-name { font-weight: 600; font-size: 0.85rem; margin-bottom: 0.35rem; }
+.respondent-info { font-size: 0.72rem; color: var(--text-muted); line-height: 1.4; }
+.respondent-tag {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.tag-relevant { background: rgba(79,247,168,0.15); color: var(--accent3); }
+.tag-irrelevant { background: rgba(247,79,106,0.15); color: var(--danger); }
+
+.bottom-actions {
+  position: sticky;
+  bottom: 0;
+  background: linear-gradient(to top, var(--bg) 80%, transparent);
+  padding: 1rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* ── VENUE SCREEN ── */
+#screen-venue {
+  min-height: 100vh;
+  flex-direction: column;
+  padding: 5.5rem 2rem 2rem;
+  gap: 1.5rem;
+}
+
+.venues-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1.25rem;
+}
+
+.venue-card {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-align: center;
+}
+.venue-card:hover { border-color: var(--accent2); transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+.venue-card.selected {
+  border-color: var(--accent2);
+  background: rgba(247,200,79,0.08);
+  box-shadow: 0 0 25px rgba(247,200,79,0.2);
+}
+
+.venue-icon { font-size: 3rem; margin-bottom: 0.75rem; animation: float 4s ease-in-out infinite; }
+.venue-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; margin-bottom: 0.4rem; }
+.venue-desc { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+.venue-suitability {
+  margin-top: 0.75rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.suit-good { background: rgba(79,247,168,0.12); color: var(--accent3); }
+.suit-bad { background: rgba(247,79,106,0.12); color: var(--danger); }
+.suit-ok { background: rgba(247,200,79,0.12); color: var(--accent2); }
+
+/* ── DISCUSSION SCREEN ── */
+#screen-discussion {
+  min-height: 100vh;
+  flex-direction: column;
+  padding: 5.5rem 2rem 2rem;
+  gap: 1.5rem;
+  max-width: 900px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.discussion-scene {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.discussion-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at top, rgba(79,142,247,0.05), transparent 60%);
+  pointer-events: none;
+}
+
+.participants-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.participant-mini {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.5rem;
+  border-radius: 12px;
+  transition: all 0.3s;
+  min-width: 56px;
+}
+.participant-mini.speaking {
+  background: rgba(79,142,247,0.15);
+  border: 1px solid var(--accent);
+  animation: pulse-speaking 1s ease-in-out infinite;
+}
+.participant-mini .mini-avatar { font-size: 1.8rem; }
+.participant-mini .mini-name { font-size: 0.6rem; color: var(--text-muted); text-align: center; max-width: 56px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.speech-bubble {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.2rem 1.5rem;
+  margin-bottom: 1rem;
+  position: relative;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  min-height: 80px;
+}
+.speech-bubble .speaker-tag {
+  font-size: 0.75rem;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.conflict-box {
+  background: linear-gradient(135deg, rgba(247,79,106,0.1), rgba(247,79,106,0.05));
+  border: 1px solid rgba(247,79,106,0.3);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+}
+.conflict-box .conflict-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  color: var(--danger);
+  margin-bottom: 0.75rem;
+  font-size: 0.95rem;
+}
+.conflict-box .conflict-desc { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.5; }
+
+.choices-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.choice-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.85rem 1.2rem;
+  text-align: left;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  color: var(--text);
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.choice-btn:hover { border-color: var(--accent); background: var(--glow); }
+.choice-btn .choice-letter {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+.choice-btn.chosen-good { border-color: var(--accent3); background: rgba(79,247,168,0.08); }
+.choice-btn.chosen-bad { border-color: var(--danger); background: rgba(247,79,106,0.08); }
+.choice-btn.chosen-ok { border-color: var(--accent2); background: rgba(247,200,79,0.08); }
+
+.feedback-banner {
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  display: none;
+}
+.feedback-banner.show { display: block; animation: fadeUp 0.4s ease; }
+.feedback-good { background: rgba(79,247,168,0.1); border: 1px solid rgba(79,247,168,0.3); color: var(--accent3); }
+.feedback-bad { background: rgba(247,79,106,0.1); border: 1px solid rgba(247,79,106,0.3); color: var(--danger); }
+.feedback-ok { background: rgba(247,200,79,0.1); border: 1px solid rgba(247,200,79,0.3); color: var(--accent2); }
+
+.progress-bar-container {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-bottom: 0.5rem;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(to right, var(--accent), var(--accent3));
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+
+/* ── RESULTS SCREEN ── */
+#screen-results {
+  min-height: 100vh;
+  flex-direction: column;
+  padding: 5.5rem 2rem 3rem;
+  gap: 1.5rem;
+  max-width: 800px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.results-hero {
+  text-align: center;
+  padding: 2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+}
+.results-hero .trophy { font-size: 4rem; animation: float 2.5s ease-in-out infinite; margin-bottom: 1rem; }
+.results-hero h2 { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+.results-hero .player-name-big { color: var(--accent); }
+.results-hero .date-badge {
+  display: inline-block;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.8rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 0.5rem;
+}
+
+.result-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 1.5rem;
+}
+.result-section-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.result-topic {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--accent2);
+}
+
+.result-respondents-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.result-resp-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+.result-venue-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.95rem;
+}
+.result-venue-card .venue-icon-sm { font-size: 2rem; }
+
+.decisions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.decision-item {
+  background: var(--surface2);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+}
+.decision-item .decision-situation { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.35rem; }
+.decision-item .decision-choice { font-size: 0.9rem; font-weight: 500; }
+
+.score-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.score-box {
+  flex: 1;
+  min-width: 120px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem;
+  text-align: center;
+}
+.score-box .score-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.4rem; }
+.score-box .score-val { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; }
+
+.manual-eval-box {
+  background: linear-gradient(135deg, rgba(79,142,247,0.08), rgba(79,247,168,0.05));
+  border: 1px dashed var(--accent);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  text-align: center;
+}
+.manual-eval-box p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; }
+
+.print-btn-row { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+/* ── ANIMATIONS ── */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-speaking {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(79,142,247,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(79,142,247,0); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.fade-in { animation: fadeUp 0.5s ease both; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2rem;
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  animation: fadeUp 0.3s ease;
+}
+.modal-box h3 { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; margin-bottom: 0.75rem; }
+.modal-box p { color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem; }
+
+/* ── PRINT ── */
+@media print {
+  .game-header, .no-print { display: none !important; }
+  body { background: white; color: black; }
+  .screen.active { background: white; }
+  .result-section, .results-hero { border: 1px solid #ccc; }
+  .score-box { border: 1px solid #ccc; }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .respondents-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  .venues-grid { grid-template-columns: repeat(2, 1fr); }
+  .game-header { padding: 0.6rem 1rem; }
+  .stage-indicator { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════ LOGIN SCREEN ════════════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-card fade-in">
+    <div class="login-badge">🎓 Tədqiqat Metodları</div>
+    <h1>Fokus <span>Qrup</span><br>Simulyasiyası</h1>
+    <p class="subtitle">Moderator rolunda fokus qrup müzakirəsi keçirin<br>və tədqiqat bacarıqlarınızı sınayın</p>
+    <div class="input-group">
+      <label>Ad Soyad</label>
+      <input type="text" id="playerName" placeholder="Məsələn: Aynur Həsənova" />
+    </div>
+    <button class="btn btn-primary" onclick="startGame()">
+      🚀 Oyuna Başla
+    </button>
+    <p style="margin-top:1.5rem; font-size:0.8rem; color:var(--text-muted)">Simulyasiya təxminən 15-20 dəqiqə çəkir</p>
+  </div>
+</div>
+
+<!-- ════════════════ GAME HEADER ════════════════ -->
+<div class="game-header" id="gameHeader" style="display:none">
+  <div class="logo">Fokus <span>Qrup</span></div>
+  <div class="stage-indicator" id="stageDots"></div>
+  <div class="player-badge" id="headerPlayer">—</div>
+</div>
+
+<!-- ════════════════ WHEEL SCREEN ════════════════ -->
+<div id="screen-wheel" class="screen">
+  <div class="wheel-title fade-in">Mövzunu müəyyən edin<br><span>Çarxı fırladın!</span></div>
+  <div class="wheel-container fade-in">
+    <canvas id="wheelCanvas" width="340" height="340"></canvas>
+    <div class="wheel-pointer"></div>
+    <div class="wheel-center"></div>
+  </div>
+  <div id="wheelResult" class="wheel-result">
+    <div class="topic-label">🎯 Müzakirə Mövzusu</div>
+    <div class="topic-name" id="wheelTopicName"></div>
+  </div>
+  <div class="fade-in" style="display:flex; gap:1rem; flex-wrap:wrap; justify-content:center">
+    <button class="btn btn-secondary" id="spinBtn" onclick="spinWheel()">🎡 Çarxı Fırlat</button>
+    <button class="btn btn-primary" id="proceedBtn" onclick="goToRespondents()" style="display:none">Davam Et →</button>
+  </div>
+</div>
+
+<!-- ════════════════ RESPONDENTS SCREEN ════════════════ -->
+<div id="screen-respondents" class="screen">
+  <div class="section-header fade-in">
+    <div class="section-title">
+      Respondentlər
+      <small id="respondentSubtitle">Fokus qrup üçün uyğun 6-8 nəfər seçin</small>
+    </div>
+    <div class="selection-info">
+      Seçilən: <strong id="selectedCount">0</strong> nəfər
+    </div>
+  </div>
+  <div id="respondentsGrid" class="respondents-grid fade-in"></div>
+  <div class="bottom-actions no-print">
+    <div style="font-size:0.85rem; color:var(--text-muted)">💡 Fokus qrup üçün uyğun respondentləri seçin</div>
+    <button class="btn btn-success" onclick="goToVenue()">Məkan Seçiminə Keç →</button>
+  </div>
+</div>
+
+<!-- ════════════════ VENUE SCREEN ════════════════ -->
+<div id="screen-venue" class="screen">
+  <div class="section-header fade-in">
+    <div class="section-title">
+      Məkan Seçimi
+      <small>Fokus qrup üçün uyğun məkan seçin</small>
+    </div>
+  </div>
+  <div id="venuesGrid" class="venues-grid fade-in"></div>
+  <div class="bottom-actions no-print">
+    <div style="font-size:0.85rem; color:var(--text-muted)" id="venueHint">Bir məkan seçin</div>
+    <button class="btn btn-success" id="venueNextBtn" onclick="goToDiscussion()" style="display:none">Müzakirəyə Başla →</button>
+  </div>
+</div>
+
+<!-- ════════════════ DISCUSSION SCREEN ════════════════ -->
+<div id="screen-discussion" class="screen">
+  <div class="section-header fade-in">
+    <div class="section-title">
+      Fokus Qrup Müzakirəsi
+      <small id="discussionSubtitle">Siz moderatorsunuz</small>
+    </div>
+    <div class="selection-info">
+      Mərhələ: <strong id="discussionStage">1</strong> / <span id="discussionTotal">4</span>
+    </div>
+  </div>
+
+  <div class="progress-bar-container">
+    <div class="progress-bar-fill" id="discussionProgress" style="width:0%"></div>
+  </div>
+
+  <div class="discussion-scene fade-in">
+    <div class="participants-row" id="participantsRow"></div>
+    <div class="speech-bubble">
+      <div class="speaker-tag" id="speakerTag">—</div>
+      <div id="speechText">...</div>
+    </div>
+  </div>
+
+  <div id="conflictBox" class="conflict-box fade-in" style="display:none">
+    <div class="conflict-title"><span>⚠️</span> <span id="conflictTitle">Problem Yarandı</span></div>
+    <div class="conflict-desc" id="conflictDesc"></div>
+    <div class="choices-list" id="choicesList"></div>
+    <div id="feedbackBanner" class="feedback-banner"></div>
+    <div style="margin-top:1rem; display:none" id="nextStageBtn">
+      <button class="btn btn-primary btn-sm" onclick="nextStage()">Növbəti Mərhələ →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ RESULTS SCREEN ════════════════ -->
+<div id="screen-results" class="screen">
+  <div class="results-hero fade-in">
+    <div class="trophy">🏆</div>
+    <h2>Tədqiqat Tamamlandı,<br><span class="player-name-big" id="resultPlayerName"></span>!</h2>
+    <div class="date-badge" id="resultDate"></div>
+  </div>
+
+  <div class="result-section fade-in">
+    <div class="result-section-title">📌 Seçilən Mövzu</div>
+    <div class="result-topic" id="resultTopic"></div>
+  </div>
+
+  <div class="result-section fade-in">
+    <div class="result-section-title">👥 Seçilən Respondentlər</div>
+    <div class="result-respondents-list" id="resultRespondents"></div>
+  </div>
+
+  <div class="result-section fade-in">
+    <div class="result-section-title">📍 Seçilən Məkan</div>
+    <div class="result-venue-card" id="resultVenue"></div>
+  </div>
+
+  <div class="result-section fade-in">
+    <div class="result-section-title">🎮 Moderator Qərarları</div>
+    <div class="decisions-list" id="resultDecisions"></div>
+  </div>
+
+  <div class="result-section fade-in">
+    <div class="result-section-title">📊 Statistika</div>
+    <div class="score-row" id="scoreRow"></div>
+  </div>
+
+  <div class="result-section fade-in manual-eval-box">
+    <div class="result-section-title" style="justify-content:center; border:none; margin-bottom:0.5rem">✏️ Manuel Qiymətləndirmə</div>
+    <p>Bu nəticə vərəqi <strong>müəllim tərəfindən</strong> qiymətləndiriləcəkdir.<br>
+    Respondent seçiminin uyğunluğu, məkan seçimi və moderatorluq qərarları ayrıca qiymətləndiriləcək.</p>
+  </div>
+
+  <div class="print-btn-row fade-in no-print">
+    <button class="btn btn-secondary" onclick="window.print()">🖨️ Çap Et / PDF</button>
+    <button class="btn btn-primary" onclick="restartGame()">🔄 Yenidən Oyna</button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <h3 id="modalTitle"></h3>
+    <p id="modalMsg"></p>
+    <button class="btn btn-primary" onclick="closeModal()">Tamam</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════
+
+const TOPICS = [
+  { name: "Gənclər arasında ruh sağlamlığı", color: "#4f8ef7", emoji: "🧠" },
+  { name: "Qadınlara qarşı zorakılıq", color: "#f74f6a", emoji: "🛡️" },
+  { name: "Miqrasiya və inteqrasiya", color: "#f7c84f", emoji: "🌍" },
+  { name: "Yaşlıların sosial təcrid problemi", color: "#4ff7a8", emoji: "👴" },
+  { name: "İşsizlik və gənc nəsil", color: "#b04ff7", emoji: "💼" },
+  { name: "Uşaqlarda internet asılılığı", color: "#f78c4f", emoji: "📱" },
+  { name: "Ailə daxili ünsiyyət problemləri", color: "#4ff7f0", emoji: "🏠" },
+  { name: "Əlilliyi olan şəxslərin sosial inteqrasiyası", color: "#f74fb5", emoji: "♿" },
+  { name: "Evsizlik və sosial xidmətlər", color: "#7af74f", emoji: "🏚️" },
+  { name: "Gənc analar: çətinliklər və dəstək", color: "#f74f4f", emoji: "👩‍👶" },
+  { name: "Cinsi azlıqlar və sosial qəbul", color: "#4f9ff7", emoji: "🌈" },
+  { name: "Məktəbdə zorakılıq (bully)", color: "#f7a44f", emoji: "🎒" },
+];
+
+// 60 respondent bazası — hər birinin mövzu etiketləri var
+const RESPONDENT_BASE = [
+  // Ruh sağlamlığı
+  { id:1, name:"Ləman Quliyeva", age:24, prof:"Tibb bacısı", info:"Psixiatrik klinikada çalışır, gənclərlə işləyir", avatar:"👩‍⚕️", tags:["Gənclər arasında ruh sağlamlığı","Gənc analar: çətinliklər və dəstək"] },
+  { id:2, name:"Rauf Əliyev", age:22, prof:"Tələbə", info:"Universitetdə psixologiya oxuyur, şəxsi təcrübəsi var", avatar:"👨‍🎓", tags:["Gənclər arasında ruh sağlamlığı","Uşaqlarda internet asılılığı"] },
+  { id:3, name:"Samirə Nəsirovа", age:31, prof:"Sosial işçi", info:"Gənclik mərkəzinin koordinatoru", avatar:"👩‍💼", tags:["Gənclər arasında ruh sağlamlığı","İşsizlik və gənc nəsil"] },
+  { id:4, name:"Tural Hüseynov", age:27, prof:"Psixoloq", info:"Krizis mərkəzində konsultant", avatar:"🧑‍💻", tags:["Gənclər arasında ruh sağlamlığı","Qadınlara qarşı zorakılıq"] },
+  { id:5, name:"Aytən Babayeva", age:19, prof:"Tələbə", info:"Depressiya ilə mübarizə təcrübəsi", avatar:"👩‍🎓", tags:["Gənclər arasında ruh sağlamlığı"] },
+  // Qadınlara qarşı zorakılıq
+  { id:6, name:"Nigar Rəhimova", age:35, prof:"Hüquqşünas", info:"Ailə hüququ üzrə ixtisaslaşıb", avatar:"⚖️", tags:["Qadınlara qarşı zorakılıq","Ailə daxili ünsiyyət problemləri"] },
+  { id:7, name:"Günel Məmmədova", age:28, prof:"NGO işçisi", info:"Zorakılığa məruz qalmış qadınlarla işləyir", avatar:"👩‍💼", tags:["Qadınlara qarşı zorakılıq"] },
+  { id:8, name:"Xədicə Sultanova", age:42, prof:"Psixoloq", info:"Travma terapisti, sığınacaq evinin direktoru", avatar:"🩺", tags:["Qadınlara qarşı zorakılıq","Gənc analar: çətinliklər və dəstək"] },
+  { id:9, name:"İlham Kərimov", age:38, prof:"Polis əməkdaşı", info:"Ailə zorakılığı dəstəyə baxan şöbə", avatar:"👮", tags:["Qadınlara qarşı zorakılıq"] },
+  // Miqrasiya
+  { id:10, name:"Nərmin Əsədova", age:33, prof:"Miqrasiya işçisi", info:"Qaçqın mərkəzinin sosial işçisi", avatar:"🌍", tags:["Miqrasiya və inteqrasiya"] },
+  { id:11, name:"Elvin Musayev", age:26, prof:"Miqrant", info:"5 il əvvəl Rusiyadan qayıdıb, inteqrasiya çətinlikləri", avatar:"👨", tags:["Miqrasiya və inteqrasiya","İşsizlik və gənc nəsil"] },
+  { id:12, name:"Zöhrə Camalova", age:45, prof:"Müəllim", info:"Miqrant uşaqların təhsili üzrə ekspert", avatar:"👩‍🏫", tags:["Miqrasiya və inteqrasiya"] },
+  // Yaşlıların təcrid
+  { id:13, name:"Əli Həsənov", age:68, prof:"Təqaüdçü", info:"Tək yaşayan, sosial əlaqəsi azdır", avatar:"👴", tags:["Yaşlıların sosial təcrid problemi"] },
+  { id:14, name:"Fatimə Xəlilova", age:71, prof:"Keçmiş müəllim", info:"Sosial aktivlik proqramlarına rəhbərlik edib", avatar:"👵", tags:["Yaşlıların sosial təcrid problemi"] },
+  { id:15, name:"Vüsal Qəhrəmanov", age:30, prof:"Sosial işçi", info:"Yaşlılarla ev xidməti proqramı", avatar:"🧑‍🤝‍🧑", tags:["Yaşlıların sosial təcrid problemi"] },
+  // İşsizlik
+  { id:16, name:"Kənan Nəcəfov", age:24, prof:"İşsiz gənc", info:"Universitetdən sonra 1 il iş tapa bilmir", avatar:"😔", tags:["İşsizlik və gənc nəsil","Gənclər arasında ruh sağlamlığı"] },
+  { id:17, name:"Lalə Süleymanova", age:28, prof:"HR mütəxəssisi", info:"İşə qəbul agentliyinin direktoru", avatar:"👩‍💼", tags:["İşsizlik və gənc nəsil"] },
+  { id:18, name:"Orxan Babayev", age:32, prof:"Sosioloq", info:"Gənc işsizliyi üzrə dissertasiya müdafiə edib", avatar:"🧑‍🔬", tags:["İşsizlik və gənc nəsil"] },
+  // İnternet asılılığı
+  { id:19, name:"Sevinc Əliyeva", age:35, prof:"Pedaqoq", info:"Uşaqların rəqəmsal savadlılığı üzrə ekspert", avatar:"👩‍🏫", tags:["Uşaqlarda internet asılılığı","Məktəbdə zorakılıq (bully)"] },
+  { id:20, name:"Fərida Hüseynova", age:10, prof:"Şagird", info:"Valideynlərinin diqqəti az, çox vaxt onlayn keçirir", avatar:"🧒", tags:["Uşaqlarda internet asılılığı"] },
+  { id:21, name:"Murad Verdiyev", age:39, prof:"Psixoloq", info:"Uşaq psixologiyası, ekran asılılığı terapisti", avatar:"🧑‍⚕️", tags:["Uşaqlarda internet asılılığı"] },
+  { id:22, name:"Anar Şükürov", age:44, prof:"Valideyn", info:"İki uşağı var, ekran vaxtı problemi yaşayır", avatar:"👨‍👧‍👦", tags:["Uşaqlarda internet asılılığı","Ailə daxili ünsiyyət problemləri"] },
+  // Ailə ünsiyyəti
+  { id:23, name:"Rəna İbrahimova", age:40, prof:"Ailə terapisti", info:"Kommunikasiya problemlərinin həllinə ixtisaslaşıb", avatar:"👩‍❤️‍👨", tags:["Ailə daxili ünsiyyət problemləri"] },
+  { id:24, name:"Cavid Qasımov", age:36, prof:"Valideyn", info:"Yeniyetmə uşaqla münasibət çətinliyi", avatar:"👨‍👦", tags:["Ailə daxili ünsiyyət problemləri"] },
+  { id:25, name:"Sona Mikayılova", age:55, prof:"Sosial işçi", info:"Ailə xidmətləri mərkəzi direktoru", avatar:"👩‍🏫", tags:["Ailə daxili ünsiyyət problemləri","Qadınlara qarşı zorakılıq"] },
+  // Əlillik
+  { id:26, name:"Elnur Bağırov", age:29, prof:"Əlilliyi olan fərd", info:"Hərəkət məhdudiyyəti, iş həyatına inteqrasiya", avatar:"🦽", tags:["Əlilliyi olan şəxslərin sosial inteqrasiyası"] },
+  { id:27, name:"Türkan Rzayeva", age:34, prof:"NGO direktoru", info:"Əlilliyi olan şəxslər üçün hüquq müdafiəçisi", avatar:"✊", tags:["Əlilliyi olan şəxslərin sosial inteqrasiyası"] },
+  { id:28, name:"Şəhriyar Cəfərov", age:48, prof:"Memarlıq mühəndisi", info:"Şəhər planlamasında əlçatanlıq üzrə ekspert", avatar:"🏗️", tags:["Əlilliyi olan şəxslərin sosial inteqrasiyası"] },
+  // Evsizlik
+  { id:29, name:"Həsən Rüstəmov", age:47, prof:"Evsiz fərd", info:"3 ildir sığınacaq evlərində yaşayır", avatar:"🏚️", tags:["Evsizlik və sosial xidmətlər"] },
+  { id:30, name:"Mətanət Quluzadə", age:38, prof:"Sosial işçi", info:"Evsizlər üçün sosial xidmətlər koordinatoru", avatar:"🏥", tags:["Evsizlik və sosial xidmətlər"] },
+  { id:31, name:"Tahir Allahverdiyev", age:52, prof:"Bələdiyyə işçisi", info:"Sosial konutlar şöbəsi", avatar:"🏢", tags:["Evsizlik və sosial xidmətlər"] },
+  // Gənc analar
+  { id:32, name:"Könül Musayeva", age:19, prof:"Gənc ana", info:"18 yaşında ana olub, ali təhsil arzusundadır", avatar:"👩‍🍼", tags:["Gənc analar: çətinliklər və dəstək"] },
+  { id:33, name:"Leyla Qədirova", age:23, prof:"Gənc ana", info:"Tək ana, iqtisadi çətinliklərlə üzləşir", avatar:"🤱", tags:["Gənc analar: çətinliklər və dəstək"] },
+  { id:34, name:"Aynur Hüseynova", age:45, prof:"Mamaça", info:"Gənclərin ana olma hazırlığı üzrə mütəxəssis", avatar:"👩‍⚕️", tags:["Gənc analar: çətinliklər və dəstək"] },
+  // Cinsi azlıqlar
+  { id:35, name:"Röya Sadıqova", age:27, prof:"Aktivist", info:"LGBTİQ+ hüquqları üzrə NGO əməkdaşı", avatar:"🌈", tags:["Cinsi azlıqlar və sosial qəbul"] },
+  { id:36, name:"Polad Məmmədov", age:31, prof:"Psixoloq", info:"Cinsi kimlik məsələlərini araşdıran terapist", avatar:"🧑‍⚕️", tags:["Cinsi azlıqlar və sosial qəbul"] },
+  // Bully
+  { id:37, name:"Kəmalə Axundova", age:13, prof:"Şagird", info:"Məktəbdə zorakılığa məruz qalıb", avatar:"😢", tags:["Məktəbdə zorakılıq (bully)"] },
+  { id:38, name:"Toğrul Nəcəfov", age:41, prof:"Direktor müavini", info:"Məktəb mühitinin idarə olunması eksperti", avatar:"👨‍🏫", tags:["Məktəbdə zorakılıq (bully)"] },
+  { id:39, name:"Ülviyyə İsmayılova", age:30, prof:"Məktəb psixoloqu", info:"Bully proqramlarının hazırlanmasında iştirak edib", avatar:"🧑‍🏫", tags:["Məktəbdə zorakılıq (bully)","Uşaqlarda internet asılılığı"] },
+  // İrrelevant respondentlər (heç bir xüsusi mövzuya aid deyil)
+  { id:40, name:"Bəhruz Alışov", age:55, prof:"İnşaat mühəndisi", info:"Tikinti sahəsindəki problemlər haqqında danışmağı sevir", avatar:"👷", tags:[] },
+  { id:41, name:"Qönça Məmmədli", age:22, prof:"Moda dizayneri", info:"Geyim üslubları ilə maraqlanan gənc", avatar:"👗", tags:[] },
+  { id:42, name:"Cahangir Əlizadə", age:60, prof:"Kənd təsərrüfatı mütəxəssisi", info:"Aqrar məsələlər üzrə danışmağı üstün tutur", avatar:"🌾", tags:[] },
+  { id:43, name:"Mirvari Həsənzadə", age:48, prof:"Aşpaz", info:"Yemək reseptləri haqqında danışmağa həvəslidir", avatar:"👨‍🍳", tags:[] },
+  { id:44, name:"Elnaz Piriyeva", age:29, prof:"İdman məşqçisi", info:"Fitnes və sağlam həyat tərzi üzrə ixtisaslaşıb", avatar:"🏋️", tags:[] },
+  { id:45, name:"Rafiq Axundov", age:67, prof:"Bağban", info:"Çiçəkçilik həvəskarı, siyasəti sevmir", avatar:"🌱", tags:[] },
+  { id:46, name:"Lamiyə Quliyeva", age:25, prof:"Tur rehbəri", info:"Turistik coğrafiya ilə maraqlanır", avatar:"🗺️", tags:[] },
+  { id:47, name:"Fuad Mustafayev", age:35, prof:"Sürücü", info:"İş günü çox yorulur, sosial məsələlərə vaxtı yoxdur", avatar:"🚗", tags:[] },
+  { id:48, name:"Şəfiqə Tağıyeva", age:52, prof:"Mühasib", info:"Maliyyə məsələlərindən başqa söhbət etməyi sevmir", avatar:"💰", tags:[] },
+  { id:49, name:"Namiq Sadıqov", age:43, prof:"IT mütəxəssisi", info:"Texnologiya mövzularına maraq göstərir", avatar:"💻", tags:[] },
+  { id:50, name:"Rəvanə Mikayılova", age:37, prof:"Bibliyoqraf", info:"Kitab və ədəbiyyat üzrə danışmağı sevir", avatar:"📚", tags:[] },
+  { id:51, name:"Elnur Cəfərov", age:19, prof:"Sinif dostu", info:"Tədqiqat mövzusundan xəbərsizdir", avatar:"🙂", tags:[] },
+  { id:52, name:"Sərdar Rzayev", age:44, prof:"Hərbi zabit (keçmiş)", info:"Hərbi mövzularda danışmağa üstünlük verir", avatar:"🎖️", tags:[] },
+  { id:53, name:"Gülnar Babazadə", age:31, prof:"Model", info:"Estetika və imidj üzrə maraq göstərir", avatar:"💅", tags:[] },
+  { id:54, name:"Ziya Qədirov", age:26, prof:"Rəssam", info:"İncəsənət mövzuları ilə maraqlıdır", avatar:"🎨", tags:[] },
+  { id:55, name:"Həcər Abbasova", age:58, prof:"Ev xanımı", info:"Heç bir peşəkar təcrübəsi yoxdur", avatar:"🏠", tags:[] },
+  // Az uyğun
+  { id:56, name:"Nərminə Yusifova", age:20, prof:"Tələbə (tarix)", info:"Sosial müzakirələrə az maraq göstərir", avatar:"📖", tags:[] },
+  { id:57, name:"Hikmət Şirinov", age:65, prof:"Pensiyaçı", info:"Siyasi mövzuları müzakirə etməyi sevir", avatar:"🗣️", tags:[] },
+  { id:58, name:"Simona Məhərrəmova", age:33, prof:"Bank işçisi", info:"Maliyyə sektoru üzrə ixtisaslaşıb", avatar:"🏦", tags:[] },
+  { id:59, name:"Turan Musayev", age:40, prof:"Futbol məşqçisi", info:"İdman həyatına sadiqdir, sosial problemlərə laqeyddir", avatar:"⚽", tags:[] },
+  { id:60, name:"Lalə Qasımova", age:17, prof:"Yeniyetmə", info:"Mövzudan asılı olaraq iştirakçı ola bilər", avatar:"🧑", tags:[] },
+];
+
+const VENUES = [
+  { name:"Universitet konfrans zalı", icon:"🏛️", desc:"Akustikası yaxşı, proyektor var, rəsmi atmosfer", suitability:"good", suitLabel:"Fokus qrup üçün əla", tags:["*"] },
+  { name:"NGO ofisinin toplantı otağı", icon:"🏢", desc:"Rahat, neytral, gizlilik saxlanılır", suitability:"good", suitLabel:"Çox uyğundur", tags:["*"] },
+  { name:"Xəstəxana həkimin otağı", icon:"🏥", desc:"Tibbi mühit, respondentlər gərgin ola bilər", suitability:"ok", suitLabel:"Qismən uyğundur", tags:["Gənclər arasında ruh sağlamlığı","Qadınlara qarşı zorakılıq"] },
+  { name:"Küçə kafesi (ictimai yer)", icon:"☕", desc:"Hay-küy çox, məxfilik yoxdur, diqqətsizlik baş verə bilər", suitability:"bad", suitLabel:"Uyğun deyil", tags:[] },
+  { name:"Sosial mərkəzin otağı", icon:"🏠", desc:"Rahat, tanış mühit, inanc yaranır", suitability:"good", suitLabel:"Fokus qrup üçün idealdir", tags:["*"] },
+  { name:"Restoranın VİP zalı", icon:"🍽️", desc:"Yemək diqqəti yayındırır, qeyri-rəsmi atmosfer", suitability:"bad", suitLabel:"Tövsiyə edilmir", tags:[] },
+  { name:"Kitabxananın oxu zalı", icon:"📚", desc:"Sakit, lakin müzakirə üçün çox qeyri-rəsmidir", suitability:"ok", suitLabel:"Qismən uyğundur", tags:[] },
+  { name:"Onlayn (Zoom/Teams)", icon:"💻", desc:"Çevik, lakin bədən dili izlənilmir, texniki problemlər ola bilər", suitability:"ok", suitLabel:"Müasir alternativ", tags:["*"] },
+];
+
+const DISCUSSION_SCENARIOS = {
+  default: [
+    {
+      stage: "Giriş müzakirəsi",
+      speech: "Biz bu mövzuda öz fikirlərimi bölüşmək istəyirik. Hər birimizin bu mövzu ilə bağlı fərqli təcrübəsi var...",
+      speaker: 0,
+      conflict: {
+        title: "Sözün kəsilməsi",
+        desc: "İki respondent eyni anda danışmağa başladı. Söhbət qarışdı, biri digərinin sözünü kəsdi.",
+        choices: [
+          { text: "Hər ikisini sakitcə dayandırıb növbə ilə danışmağı xahiş edin", quality:"good", feedback:"✅ Əla! Neytral müdaxilə qrupu nizamlamağa kömək etdi. Hər iki respondent söz hüququna hörmətlə yanaşıldığını hiss etdi." },
+          { text: "Sonuncu danışanı davam etdirməyə qoymaq", quality:"ok", feedback:"⚠️ Qismən düzgün. Lakin kəsilən respondent özünü qiymətlendirilməmiş hiss edə bilər." },
+          { text: "Müzakirəni durdurun və uzun fasilə verin", quality:"bad", feedback:"❌ Bu qrup dinamikasını pozur. Respondentlər fokusunu itirir, müzakirənin tempi zəifləyir." },
+        ]
+      }
+    },
+    {
+      stage: "Əsas müzakirə",
+      speech: "Mən bu problemin əsas səbəbinin dövlət siyasəti olduğunu düşünürəm — digərləri razılaşmırsınız?",
+      speaker: 1,
+      conflict: {
+        title: "Dominant respondent",
+        desc: "Bir respondent çox danışır, digərləri söz ala bilmir. Qrup müzakirəsi tərəfkeş olmağa başladı.",
+        choices: [
+          { text: "Aktiv respondenti nəzakətlə dayandırıb digərlərinə sual verin", quality:"good", feedback:"✅ Peşəkar yanaşma! 'Başqalarının da fikrini eşitmək istərdim' ifadəsi qrupu balanslaşdırdı." },
+          { text: "Dominant respondenti tamamilə susdurun", quality:"bad", feedback:"❌ Bu respondenti incidə bilər. Gərginlik yaranır, qalan müzakirə keyfiyyətsizləşir." },
+          { text: "Vəziyyəti nəzərə almayıb müzakirəni davam etdirin", quality:"bad", feedback:"❌ Dominant respondent hər fikri öz rəyinə yönəldəcək. Nəticə tərəfkeş ola bilər." },
+        ]
+      }
+    },
+    {
+      stage: "Mövzudan kənarlaşma",
+      speech: "Yeri gəlmişkən, bu həftə seçkilərdə... (mövzudan uzaqlaşır)",
+      speaker: 2,
+      conflict: {
+        title: "Mövzudan kənarlaşma",
+        desc: "Respondentlər əsas mövzudan uzaqlaşaraq siyasi müzakirəyə qoşuldu.",
+        choices: [
+          { text: "Sakitcə müzakirəni əsas mövzuya yönəldin: 'Maraqlıdır, lakin bu gün fokusumuz...'", quality:"good", feedback:"✅ Mükəmməl! Respondentlər incimədən müzakirə yenidən fokuslandı." },
+          { text: "Siyasi müzakirəni davam etdirməyə icazə verin", quality:"bad", feedback:"❌ Tədqiqat məqsədi tam itirilir. Nəticəni etibarlı saymaq olmur." },
+          { text: "Toplantını dayandırın", quality:"bad", feedback:"❌ Həddindən artıq sərt reaksiya. Bu qrup əhval-ruhiyyəsini məhv edir." },
+        ]
+      }
+    },
+    {
+      stage: "Yekun mərhələ",
+      speech: "Fikirlərinizi bildirdiyiniz üçün teşekkür edirəm, bu çox dəyərlidir. Axırıncı sualımı vermək istəyirəm...",
+      speaker: 0,
+      conflict: {
+        title: "Gərginlik yarandı",
+        desc: "İki respondent bir-birinə kəskin töhmət verdi. Söz-söz olmağa başladılar.",
+        choices: [
+          { text: "Müdaxilə edib hər ikisinin fikirlərinin dəyərli olduğunu qeyd edin, fərqli baxışları kəşf kimi təqdim edin", quality:"good", feedback:"✅ Brilliant! Moderator bacarığı — münaqişəni konstruktiv müzakirəyə çevirdiniz." },
+          { text: "Günahkar respondenti xəbərdar edin", quality:"ok", feedback:"⚠️ Gərginlik azalır, lakin respondent özünü hücuma məruz hiss edə bilər." },
+          { text: "Hər ikisini müzakirədən çıxarın", quality:"bad", feedback:"❌ Bu həddən artıq reaksiya. Qalan respondentlər rahatsız olur, müzakirə yarımçıq qalır." },
+        ]
+      }
+    },
+  ]
+};
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let state = {
+  player: "",
+  topic: null,
+  selectedRespondents: [],
+  selectedVenue: null,
+  decisions: [],
+  currentStage: 0,
+  wheelSpun: false,
+  displayedRespondents: [],
+};
+
+// ══════════════════════════════════════════════
+//  SCREEN MANAGEMENT
+// ══════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+  updateStageIndicator(id);
+}
+
+function updateStageIndicator(id) {
+  const stages = ['wheel','respondents','venue','discussion','results'];
+  const dots = document.getElementById('stageDots');
+  dots.innerHTML = stages.map((s,i) => {
+    const idx = stages.indexOf(id);
+    const cls = i < idx ? 'done' : (i === idx ? 'active' : '');
+    return `<div class="stage-dot ${cls}" title="${s}"></div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════════════════
+function startGame() {
+  const name = document.getElementById('playerName').value.trim();
+  if (!name) { showModal("Ad daxil edin", "Zəhmət olmasa adınızı və soyadınızı yazın."); return; }
+  state.player = name;
+  document.getElementById('headerPlayer').textContent = name;
+  document.getElementById('gameHeader').style.display = 'flex';
+  showScreen('wheel');
+  drawWheel(0);
+}
+
+// ══════════════════════════════════════════════
+//  WHEEL
+// ══════════════════════════════════════════════
+let wheelAngle = 0;
+let spinning = false;
+
+function drawWheel(rotation) {
+  const canvas = document.getElementById('wheelCanvas');
+  const ctx = canvas.getContext('2d');
+  const cx = 170, cy = 170, r = 165;
+  const n = TOPICS.length;
+  const slice = (2 * Math.PI) / n;
+  ctx.clearRect(0, 0, 340, 340);
+
+  for (let i = 0; i < n; i++) {
+    const start = rotation + i * slice;
+    const end = start + slice;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = TOPICS[i].color + 'cc';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + slice / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 11px Syne, sans-serif';
+    const words = TOPICS[i].name.split(' ');
+    const line1 = words.slice(0, Math.ceil(words.length/2)).join(' ');
+    const line2 = words.slice(Math.ceil(words.length/2)).join(' ');
+    ctx.fillText(line1, r - 12, line2 ? -5 : 4);
+    if (line2) ctx.fillText(line2, r - 12, 10);
+    ctx.fillText(TOPICS[i].emoji, r - 12, line2 ? 24 : 20);
+    ctx.restore();
+  }
+
+  // border
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+  ctx.strokeStyle = 'rgba(79,142,247,0.4)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+}
+
+function spinWheel() {
+  if (spinning) return;
+  spinning = true;
+  document.getElementById('wheelResult').classList.remove('show');
+  document.getElementById('proceedBtn').style.display = 'none';
+  document.getElementById('spinBtn').disabled = true;
+
+  const extraSpins = (5 + Math.random() * 5) * 2 * Math.PI;
+  // weighted random: avoid repeating last
+  let topicIdx;
+  do { topicIdx = Math.floor(Math.random() * TOPICS.length); }
+  while (state.topic && TOPICS[topicIdx].name === state.topic.name);
+
+  const slice = (2 * Math.PI) / TOPICS.length;
+  // pointer is at right (0 deg from center). Wheel spins clockwise.
+  // To land topic i at pointer: rotation = -topicIdx*slice - slice/2 + targetOffset
+  const targetAngle = -topicIdx * slice - slice / 2;
+  const finalAngle = wheelAngle + extraSpins + (targetAngle - (wheelAngle % (2 * Math.PI)));
+
+  const duration = 4000;
+  const start = performance.now();
+  const startAngle = wheelAngle;
+
+  function animate(now) {
+    const elapsed = now - start;
+    const t = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 3); // ease out cubic
+    wheelAngle = startAngle + (finalAngle - startAngle) * eased;
+    drawWheel(wheelAngle);
+    if (t < 1) { requestAnimationFrame(animate); }
+    else {
+      spinning = false;
+      state.topic = TOPICS[topicIdx];
+      state.wheelSpun = true;
+      document.getElementById('wheelTopicName').textContent = TOPICS[topicIdx].emoji + ' ' + TOPICS[topicIdx].name;
+      document.getElementById('wheelResult').classList.add('show');
+      document.getElementById('proceedBtn').style.display = 'inline-flex';
+      document.getElementById('spinBtn').disabled = false;
+      document.getElementById('spinBtn').textContent = '🎡 Yenidən Fırlat';
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+// ══════════════════════════════════════════════
+//  RESPONDENTS
+// ══════════════════════════════════════════════
+function goToRespondents() {
+  if (!state.topic) { showModal("Əvvəlcə mövzu seçin", "Çarxı fırladıb mövzunu müəyyənləşdirin."); return; }
+  showScreen('respondents');
+  document.getElementById('respondentSubtitle').textContent = `"${state.topic.name}" mövzusu üçün uyğun respondentlər seçin`;
+  buildRespondentsGrid();
+}
+
+function buildRespondentsGrid() {
+  // Pick 10-12 relevant + 13-15 irrelevant = 25 total
+  const relevant = RESPONDENT_BASE.filter(r => r.tags.includes(state.topic.name) || r.tags.includes("*"));
+  const irrelevant = RESPONDENT_BASE.filter(r => !r.tags.includes(state.topic.name) && !r.tags.includes("*"));
+
+  shuffle(relevant); shuffle(irrelevant);
+  const pick_rel = relevant.slice(0, Math.min(12, relevant.length));
+  const pick_irr = irrelevant.slice(0, 25 - pick_rel.length);
+  const displayed = shuffle([...pick_rel, ...pick_irr]).slice(0, 25);
+  state.displayedRespondents = displayed;
+  state.selectedRespondents = [];
+
+  const grid = document.getElementById('respondentsGrid');
+  grid.innerHTML = displayed.map((r, i) => `
+    <div class="respondent-card" id="rcard-${r.id}" onclick="toggleRespondent(${r.id})" style="animation-delay:${i*0.03}s; animation: fadeUp 0.4s ease ${i*0.03}s both">
+      <div class="avatar">${r.avatar}</div>
+      <div class="respondent-name">${r.name}</div>
+      <div class="respondent-info">${r.age} yaş | ${r.prof}<br><em>${r.info}</em></div>
+    </div>
+  `).join('');
+  updateSelectionCount();
+}
+
+function toggleRespondent(id) {
+  const idx = state.selectedRespondents.indexOf(id);
+  if (idx === -1) {
+    state.selectedRespondents.push(id);
+    document.getElementById('rcard-' + id).classList.add('selected');
+  } else {
+    state.selectedRespondents.splice(idx, 1);
+    document.getElementById('rcard-' + id).classList.remove('selected');
+  }
+  updateSelectionCount();
+}
+
+function updateSelectionCount() {
+  document.getElementById('selectedCount').textContent = state.selectedRespondents.length;
+}
+
+// ══════════════════════════════════════════════
+//  VENUE
+// ══════════════════════════════════════════════
+function goToVenue() {
+  if (state.selectedRespondents.length === 0) { showModal("Respondent seçin", "Zəhmət olmasa ən azı bir respondent seçin."); return; }
+  showScreen('venue');
+  buildVenuesGrid();
+}
+
+function buildVenuesGrid() {
+  const grid = document.getElementById('venuesGrid');
+  const shuffled = shuffle([...VENUES]);
+  grid.innerHTML = shuffled.map((v, i) => `
+    <div class="venue-card" id="venue-${i}" onclick="selectVenue(${i}, '${v.name}')" style="animation: fadeUp 0.4s ease ${i*0.08}s both">
+      <div class="venue-icon">${v.icon}</div>
+      <div class="venue-name">${v.name}</div>
+      <div class="venue-desc">${v.desc}</div>
+    </div>
+  `).join('');
+  state._shuffledVenues = shuffled;
+}
+
+function selectVenue(idx, name) {
+  document.querySelectorAll('.venue-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('venue-' + idx).classList.add('selected');
+  state.selectedVenue = state._shuffledVenues[idx];
+  document.getElementById('venueHint').textContent = `Seçildi: ${state.selectedVenue.icon} ${name}`;
+  document.getElementById('venueNextBtn').style.display = 'inline-flex';
+}
+
+// ══════════════════════════════════════════════
+//  DISCUSSION
+// ══════════════════════════════════════════════
+let discussionScenarios = [];
+let currentScenarioIdx = 0;
+
+function goToDiscussion() {
+  if (!state.selectedVenue) { showModal("Məkan seçin", "Zəhmət olmasa bir məkan seçin."); return; }
+  showScreen('discussion');
+  discussionScenarios = DISCUSSION_SCENARIOS.default;
+  currentScenarioIdx = 0;
+  state.decisions = [];
+  renderDiscussionStage();
+}
+
+function renderDiscussionStage() {
+  const scenario = discussionScenarios[currentScenarioIdx];
+  const total = discussionScenarios.length;
+  document.getElementById('discussionStage').textContent = currentScenarioIdx + 1;
+  document.getElementById('discussionTotal').textContent = total;
+  document.getElementById('discussionSubtitle').textContent = `"${state.topic.name}" — ${scenario.stage}`;
+  document.getElementById('discussionProgress').style.width = ((currentScenarioIdx / total) * 100) + '%';
+
+  // participants row
+  const chosen = state.selectedRespondents.map(id => RESPONDENT_BASE.find(r => r.id === id)).filter(Boolean);
+  const row = document.getElementById('participantsRow');
+  row.innerHTML = chosen.map((r, i) => `
+    <div class="participant-mini ${i === scenario.speaker ? 'speaking' : ''}" id="pmini-${r.id}">
+      <div class="mini-avatar">${r.avatar}</div>
+      <div class="mini-name">${r.name.split(' ')[0]}</div>
+    </div>
+  `).join('');
+
+  const speaker = chosen[scenario.speaker] || chosen[0];
+  document.getElementById('speakerTag').textContent = `💬 ${speaker ? speaker.name : 'Respondent'}:`;
+  document.getElementById('speechText').textContent = scenario.speech;
+
+  // conflict
+  const cb = document.getElementById('conflictBox');
+  cb.style.display = 'block';
+  document.getElementById('conflictTitle').textContent = scenario.conflict.title;
+  document.getElementById('conflictDesc').textContent = scenario.conflict.desc;
+  document.getElementById('feedbackBanner').classList.remove('show');
+  document.getElementById('nextStageBtn').style.display = 'none';
+
+  const cl = document.getElementById('choicesList');
+  const letters = ['A', 'B', 'C'];
+  cl.innerHTML = scenario.conflict.choices.map((c, i) => `
+    <button class="choice-btn" id="choice-${i}" onclick="makeChoice(${i})">
+      <span class="choice-letter">${letters[i]}</span>
+      <span>${c.text}</span>
+    </button>
+  `).join('');
+}
+
+function makeChoice(idx) {
+  const scenario = discussionScenarios[currentScenarioIdx];
+  const choice = scenario.conflict.choices[idx];
+  const fb = document.getElementById('feedbackBanner');
+
+  // disable all choices
+  document.querySelectorAll('.choice-btn').forEach(b => { b.onclick = null; b.style.opacity = '0.6'; });
+  document.getElementById('choice-' + idx).classList.add('chosen-' + choice.quality);
+  document.getElementById('choice-' + idx).style.opacity = '1';
+
+  fb.textContent = choice.feedback;
+  fb.className = 'feedback-banner show feedback-' + choice.quality;
+
+  state.decisions.push({
+    stage: scenario.stage,
+    situation: scenario.conflict.title,
+    choiceText: choice.text,
+    quality: choice.quality,
+    feedback: choice.feedback,
+  });
+
+  document.getElementById('nextStageBtn').style.display = 'block';
+}
+
+function nextStage() {
+  currentScenarioIdx++;
+  if (currentScenarioIdx >= discussionScenarios.length) {
+    goToResults();
+  } else {
+    renderDiscussionStage();
+    document.getElementById('screen-discussion').scrollTo(0, 0);
+    window.scrollTo(0, 0);
+  }
+}
+
+// ══════════════════════════════════════════════
+//  RESULTS
+// ══════════════════════════════════════════════
+function goToResults() {
+  showScreen('results');
+  document.getElementById('resultPlayerName').textContent = state.player;
+  document.getElementById('resultDate').textContent = new Date().toLocaleString('az-AZ', { dateStyle:'full', timeStyle:'short' });
+  document.getElementById('resultTopic').textContent = state.topic.emoji + ' ' + state.topic.name;
+
+  // respondents
+  const respContainer = document.getElementById('resultRespondents');
+  const chosen = state.selectedRespondents.map(id => RESPONDENT_BASE.find(r => r.id === id)).filter(Boolean);
+  respContainer.innerHTML = chosen.map(r => `
+    <div class="result-resp-chip">
+      <span>${r.avatar}</span>
+      <span>${r.name}</span>
+      <span style="color:var(--text-muted); font-size:0.75rem">${r.prof}</span>
+    </div>
+  `).join('');
+
+  // venue
+  document.getElementById('resultVenue').innerHTML = `
+    <span class="venue-icon-sm">${state.selectedVenue.icon}</span>
+    <div>
+      <div style="font-weight:600">${state.selectedVenue.name}</div>
+      <div style="font-size:0.8rem; color:var(--text-muted)">${state.selectedVenue.desc}</div>
+    </div>
+  `;
+
+  // decisions
+  const dl = document.getElementById('resultDecisions');
+  dl.innerHTML = state.decisions.map((d, i) => `
+    <div class="decision-item">
+      <div class="decision-situation">Mərhələ ${i+1}: ${d.stage} — ${d.situation}</div>
+      <div class="decision-choice">→ ${d.choiceText}</div>
+    </div>
+  `).join('');
+
+  // scores
+  const good = state.decisions.filter(d => d.quality === 'good').length;
+  const ok = state.decisions.filter(d => d.quality === 'ok').length;
+  const bad = state.decisions.filter(d => d.quality === 'bad').length;
+  const relevantChosen = chosen.filter(r => r.tags.includes(state.topic.name)).length;
+  const venueScore = state.selectedVenue.suitability === 'good' ? '✅ Uyğun' : state.selectedVenue.suitability === 'ok' ? '⚠️ Qismən' : '❌ Uyğun deyil';
+
+  document.getElementById('scoreRow').innerHTML = `
+    <div class="score-box">
+      <div class="score-label">Düzgün Qərar</div>
+      <div class="score-val" style="color:var(--accent3)">${good}/${state.decisions.length}</div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Qismən Düzgün</div>
+      <div class="score-val" style="color:var(--accent2)">${ok}</div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Yanlış Qərar</div>
+      <div class="score-val" style="color:var(--danger)">${bad}</div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Uyğun Respondent</div>
+      <div class="score-val" style="color:var(--accent)">${relevantChosen}/${chosen.length}</div>
+    </div>
+    <div class="score-box">
+      <div class="score-label">Məkan Seçimi</div>
+      <div class="score-val" style="font-size:1rem">${venueScore}</div>
+    </div>
+  `;
+}
+
+function restartGame() {
+  state = { player: state.player, topic: null, selectedRespondents: [], selectedVenue: null, decisions: [], currentStage: 0, wheelSpun: false, displayedRespondents: [] };
+  showScreen('wheel');
+  wheelAngle = 0;
+  drawWheel(0);
+  document.getElementById('wheelResult').classList.remove('show');
+  document.getElementById('proceedBtn').style.display = 'none';
+  document.getElementById('spinBtn').textContent = '🎡 Çarxı Fırlat';
+}
+
+// ══════════════════════════════════════════════
+//  MODAL
+// ══════════════════════════════════════════════
+function showModal(title, msg) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMsg').textContent = msg;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+
+// ══════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+</script>
+</body>
+</html>
